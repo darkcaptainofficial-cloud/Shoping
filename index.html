@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LankaFind — Find Anything. Anywhere.</title>
+<meta name="description" content="Sri Lanka's smart discovery platform. Locations, products, gaming cafes and indoor cricket grounds across all 25 districts.">
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+:root{
+  --navy:#081226; --navy2:#0c1b36; --navy3:#12254a;
+  --green:#17c37b; --green-d:#0fa866; --green-glow:rgba(23,195,123,.35);
+  --white:#f5f8fc; --muted:#8ea3c2; --line:rgba(142,163,194,.16);
+  --card:#0e1f3d; --card2:#13294f;
+  --danger:#ff6b6b; --amber:#ffc94d; --radius:16px;
+  --shadow:0 10px 30px rgba(3,10,25,.5);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--navy);color:var(--white);overflow-x:hidden}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+a{color:inherit;text-decoration:none}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--navy2)}
+::-webkit-scrollbar-thumb{background:#1d3a6b;border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:#2a4f8f}
+
+/* ---------- NAVBAR ---------- */
+.navbar{position:sticky;top:0;z-index:100;background:rgba(8,18,38,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:14px 24px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.35rem;letter-spacing:-.5px;cursor:pointer;flex-shrink:0}
+.logo-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--green),#0aa2c0);display:grid;place-items:center;font-size:1.1rem;box-shadow:0 0 18px var(--green-glow)}
+.logo b{color:var(--green)}
+.nav-links{display:flex;gap:4px;margin-left:auto;align-items:center}
+.nav-links a{padding:9px 15px;border-radius:10px;font-size:.92rem;color:var(--muted);font-weight:600;transition:.2s;white-space:nowrap}
+.nav-links a:hover{color:var(--white);background:rgba(255,255,255,.06)}
+.nav-links a.active{color:var(--green);background:rgba(23,195,123,.12)}
+.btn{border:none;border-radius:11px;padding:10px 20px;font-weight:700;font-size:.92rem;transition:.2s;display:inline-flex;align-items:center;gap:7px;justify-content:center}
+.btn-green{background:var(--green);color:#04220f}
+.btn-green:hover{background:var(--green-d);transform:translateY(-1px);box-shadow:0 6px 18px var(--green-glow)}
+.btn-ghost{background:rgba(255,255,255,.07);color:var(--white);border:1px solid var(--line)}
+.btn-ghost:hover{background:rgba(255,255,255,.13)}
+.btn-outline{background:transparent;border:1.5px solid var(--green);color:var(--green)}
+.btn-outline:hover{background:rgba(23,195,123,.12)}
+.btn-sm{padding:7px 14px;font-size:.82rem;border-radius:9px}
+.btn-danger{background:rgba(255,107,107,.14);color:var(--danger);border:1px solid rgba(255,107,107,.35)}
+.btn-danger:hover{background:rgba(255,107,107,.25)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.burger{display:none;background:none;border:none;color:var(--white);font-size:1.5rem;margin-left:auto}
+@media(max-width:960px){
+  .burger{display:block}
+  .nav-links{position:fixed;top:66px;right:0;flex-direction:column;background:var(--navy2);border:1px solid var(--line);border-right:none;padding:14px;border-radius:14px 0 0 14px;transform:translateX(110%);transition:.3s;min-width:230px;align-items:stretch}
+  .nav-links.open{transform:translateX(0)}
+  .nav-links a,.nav-links .btn{width:100%;text-align:left;justify-content:flex-start}
+}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;padding:90px 24px 70px;text-align:center;background:
+  radial-gradient(900px 420px at 15% -10%,rgba(23,195,123,.16),transparent 60%),
+  radial-gradient(800px 400px at 85% 0%,rgba(10,162,192,.14),transparent 60%),var(--navy);overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(142,163,194,.12) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,black,transparent 85%);pointer-events:none}
+.hero-inner{max-width:900px;margin:0 auto;position:relative;z-index:1}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;background:rgba(23,195,123,.12);border:1px solid rgba(23,195,123,.3);font-size:.83rem;color:var(--green);font-weight:700;margin-bottom:22px;animation:fadeUp .7s both}
+.hero h1{font-size:clamp(2.3rem,5.5vw,3.9rem);letter-spacing:-1.5px;line-height:1.12;font-weight:800;animation:fadeUp .7s .1s both}
+.hero h1 span{background:linear-gradient(90deg,var(--green),#39d3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:1.1rem;margin:18px auto 34px;max-width:620px;animation:fadeUp .7s .2s both}
+.searchbar{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:8px;max-width:720px;margin:0 auto;box-shadow:var(--shadow);animation:fadeUp .7s .3s both;transition:.25s}
+.searchbar:focus-within{border-color:var(--green);box-shadow:0 0 0 4px rgba(23,195,123,.15),var(--shadow)}
+.searchbar select{background:transparent;border:none;color:var(--muted);font-weight:600;padding:0 12px;font-size:.9rem;outline:none;border-right:1px solid var(--line);max-width:130px}
+.searchbar input{flex:1;background:transparent;border:none;outline:none;color:var(--white);font-size:1.02rem;padding:12px 16px;min-width:0}
+.searchbar input::placeholder{color:#5d7397}
+.chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:26px;animation:fadeUp .7s .4s both}
+.chip{padding:9px 18px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--muted);font-size:.86rem;font-weight:600;transition:.2s}
+.chip:hover{border-color:var(--green);color:var(--green);transform:translateY(-2px);background:rgba(23,195,123,.1)}
+.hero-stats{display:flex;gap:38px;justify-content:center;margin-top:46px;flex-wrap:wrap;animation:fadeUp .7s .5s both}
+.hstat{text-align:center}
+.hstat b{font-size:1.5rem;color:var(--green);display:block}
+.hstat span{font-size:.8rem;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+/* ---------- LAYOUT ---------- */
+.page{max-width:1280px;margin:0 auto;padding:56px 24px 90px}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.eyebrow{color:var(--green);font-weight:800;font-size:.8rem;letter-spacing:2.5px;text-transform:uppercase}
+.section-head h2{font-size:clamp(1.5rem,3vw,2.1rem);letter-spacing:-.8px;margin-top:6px}
+.section-head p{color:var(--muted);font-size:.95rem;margin-top:6px;max-width:560px}
+.grid{display:grid;gap:20px}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1024px){.grid-3,.grid-4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.grid-3,.grid-4{grid-template-columns:1fr}}
+.card{background:linear-gradient(160deg,var(--card),var(--navy2));border:1px solid var(--line);border-radius:var(--radius);padding:22px;transition:.25s;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-4px);border-color:rgba(23,195,123,.4);box-shadow:var(--shadow)}
+.thumb{height:150px;border-radius:12px;display:grid;place-items:center;font-size:3rem;margin-bottom:16px;position:relative;overflow:hidden}
+.thumb::after{content:"";position:absolute;inset:0;background:radial-gradient(240px 140px at 80% 10%,rgba(255,255,255,.16),transparent)}
+.card h3{font-size:1.06rem;letter-spacing:-.3px}
+.card .sub{color:var(--muted);font-size:.86rem;margin-top:5px;line-height:1.55}
+.meta-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-size:.74rem;font-weight:700;background:rgba(255,255,255,.07);color:var(--muted);border:1px solid var(--line)}
+.pill.green{background:rgba(23,195,123,.13);color:var(--green);border-color:rgba(23,195,123,.3)}
+.pill.amber{background:rgba(255,201,77,.12);color:var(--amber);border-color:rgba(255,201,77,.3)}
+.pill.red{background:rgba(255,107,107,.12);color:var(--danger);border-color:rgba(255,107,107,.3)}
+.price{color:var(--green);font-weight:800;font-size:1.2rem}
+.card .actions{display:flex;gap:10px;margin-top:16px}
+.card .actions .btn{flex:1}
+
+/* ---------- FILTERS ---------- */
+.filters{display:flex;gap:12px;flex-wrap:wrap;background:var(--navy2);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:26px;align-items:center}
+.field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:150px}
+.field label{font-size:.74rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.inp,select.inp,textarea.inp{background:var(--navy3);border:1px solid var(--line);border-radius:10px;padding:11px 13px;color:var(--white);font-size:.92rem;outline:none;transition:.2s;width:100%}
+.inp:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(23,195,123,.12)}
+select.inp option{background:var(--navy2)}
+.results-note{color:var(--muted);font-size:.86rem;margin:-12px 0 20px}
+.results-note b{color:var(--green)}
+
+/* ---------- BADGES / VERIFIED ---------- */
+.verify{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:800;color:var(--green)}
+.verify svg{flex-shrink:0}
+
+/* ---------- MODAL ---------- */
+.overlay{position:fixed;inset:0;background:rgba(4,10,22,.75);backdrop-filter:blur(6px);z-index:200;display:grid;place-items:center;padding:20px;animation:fadeIn .2s both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:linear-gradient(170deg,var(--card2),var(--navy2));border:1px solid var(--line);border-radius:20px;max-width:640px;width:100%;max-height:88vh;overflow-y:auto;padding:28px;animation:pop .25s both;box-shadow:var(--shadow)}
+@keyframes pop{from{opacity:0;transform:scale(.94) translateY(12px)}to{opacity:1;transform:none}}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px}
+.modal-head h3{font-size:1.25rem;letter-spacing:-.4px}
+.modal-x{background:rgba(255,255,255,.07);border:none;color:var(--muted);width:34px;height:34px;border-radius:10px;font-size:1.05rem;flex-shrink:0}
+.modal-x:hover{color:var(--white);background:rgba(255,255,255,.14)}
+.detail-row{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px dashed var(--line);font-size:.92rem}
+.detail-row span{color:var(--muted)}
+.detail-row b{text-align:right;font-weight:600}
+.map-link{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:18px;padding:13px;border-radius:12px;background:rgba(23,195,123,.12);border:1px solid rgba(23,195,123,.35);color:var(--green);font-weight:700;transition:.2s}
+.map-link:hover{background:rgba(23,195,123,.2)}
+.official-note{margin-top:14px;padding:12px 14px;border-radius:11px;background:rgba(23,195,123,.09);border:1px solid rgba(23,195,123,.25);font-size:.84rem;color:#9fe8c8;line-height:1.55}
+
+/* ---------- SLOTS ---------- */
+.days{display:flex;gap:9px;overflow-x:auto;padding:4px 0 10px}
+.day{min-width:74px;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:var(--navy3);text-align:center;cursor:pointer;transition:.18s;flex-shrink:0}
+.day small{display:block;font-size:.68rem;color:var(--muted);text-transform:uppercase;font-weight:700}
+.day b{font-size:1.05rem}
+.day.sel{background:var(--green);color:#04220f;border-color:var(--green)}
+.day.sel small{color:#065f38}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:9px;margin-top:12px}
+.slot{padding:9px 4px;text-align:center;border-radius:9px;border:1px solid var(--line);background:var(--navy3);font-size:.82rem;font-weight:600;cursor:pointer;transition:.15s}
+.slot:hover{border-color:var(--green)}
+.slot.sel{background:var(--green);color:#04220f;border-color:var(--green)}
+.slot.booked{opacity:.32;cursor:not-allowed;text-decoration:line-through}
+.slot.blocked{background:rgba(255,107,107,.1);border-color:rgba(255,107,107,.3);color:var(--danger);opacity:.6;cursor:not-allowed}
+
+/* ---------- TABS ---------- */
+.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:26px;overflow-x:auto}
+.tab{padding:12px 20px;background:none;border:none;color:var(--muted);font-weight:700;font-size:.92rem;border-bottom:2.5px solid transparent;white-space:nowrap;transition:.2s}
+.tab:hover{color:var(--white)}
+.tab.active{color:var(--green);border-bottom-color:var(--green)}
+
+/* ---------- DASHBOARD ---------- */
+.dash{display:grid;grid-template-columns:250px 1fr;gap:26px;align-items:start}
+@media(max-width:900px){.dash{grid-template-columns:1fr}}
+.side{background:var(--navy2);border:1px solid var(--line);border-radius:16px;padding:18px;position:sticky;top:86px}
+.side-user{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.avatar{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--green),#0aa2c0);display:grid;place-items:center;font-weight:800;color:#04220f;font-size:1.1rem}
+.side-user b{display:block;font-size:.95rem}
+.side-user span{font-size:.78rem;color:var(--muted)}
+.side a{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:10px;color:var(--muted);font-weight:600;font-size:.9rem;transition:.15s;margin-bottom:3px;cursor:pointer}
+.side a:hover{background:rgba(255,255,255,.05);color:var(--white)}
+.side a.active{background:rgba(23,195,123,.12);color:var(--green)}
+.panel{background:var(--navy2);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:20px}
+.panel h3{font-size:1.05rem;margin-bottom:16px;letter-spacing:-.3px}
+.stat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px}
+.stat-card{background:linear-gradient(150deg,var(--card2),var(--navy3));border:1px solid var(--line);border-radius:14px;padding:18px}
+.stat-card b{font-size:1.6rem;color:var(--green);display:block}
+.stat-card span{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{text-align:left;padding:11px 12px;color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.7px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid rgba(142,163,194,.08)}
+tr:hover td{background:rgba(255,255,255,.02)}
+.tbl-wrap{overflow-x:auto}
+
+/* ---------- FORMS ---------- */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .full{grid-column:1/-1}
+@media(max-width:640px){.form-grid{grid-template-columns:1fr}}
+label.f{display:block;font-size:.78rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+
+/* ---------- MISC ---------- */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid rgba(23,195,123,.4);color:var(--white);padding:14px 24px;border-radius:13px;z-index:400;box-shadow:var(--shadow);font-weight:600;font-size:.92rem;animation:toastIn .3s both;display:flex;gap:10px;align-items:center}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+.empty{padding:50px 20px;text-align:center;color:var(--muted)}
+.empty .big{font-size:2.6rem;margin-bottom:12px}
+.compare-strip{background:linear-gradient(90deg,rgba(23,195,123,.1),rgba(10,162,192,.08));border:1px solid rgba(23,195,123,.28);border-radius:13px;padding:15px 18px;margin-bottom:22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:.9rem}
+.compare-strip b{color:var(--green)}
+.compare-strip .btn{margin-left:auto}
+.feature-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:70px}
+@media(max-width:900px){.feature-strip{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.feature-strip{grid-template-columns:1fr}}
+.feature{background:var(--navy2);border:1px solid var(--line);border-radius:16px;padding:24px;transition:.25s}
+.feature:hover{transform:translateY(-4px);border-color:rgba(23,195,123,.4)}
+.feature .f-ic{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;font-size:1.35rem;margin-bottom:14px;background:rgba(23,195,123,.13)}
+.feature h4{margin-bottom:7px;font-size:1rem}
+.feature p{color:var(--muted);font-size:.85rem;line-height:1.6}
+.footer{border-top:1px solid var(--line);background:var(--navy2);margin-top:60px}
+.footer-inner{max-width:1280px;margin:0 auto;padding:50px 24px 30px;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:34px}
+@media(max-width:800px){.footer-inner{grid-template-columns:1fr 1fr}}
+.footer h5{font-size:.82rem;text-transform:uppercase;letter-spacing:1.4px;color:var(--green);margin-bottom:15px}
+.footer a,.footer p{display:block;color:var(--muted);font-size:.87rem;margin-bottom:9px;line-height:1.6}
+.footer a:hover{color:var(--green)}
+.footer-bottom{border-top:1px solid var(--line);text-align:center;padding:18px;color:var(--muted);font-size:.8rem}
+.lowest-tag{position:absolute;top:14px;left:14px;background:var(--green);color:#04220f;font-size:.7rem;font-weight:800;padding:4px 11px;border-radius:999px;letter-spacing:.5px;z-index:2}
+img.emoji-fix{font-size:inherit}
+</style>
+<base target="_blank">
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const {useState, useEffect, useMemo, useRef} = React;
+
+/* ================= DATA ================= */
+const DISTRICTS = ["Colombo","Gampaha","Kalutara","Kandy","Matale","Nuwara Eliya","Galle","Matara","Hambantota","Jaffna","Kilinochchi","Mannar","Vavuniya","Mullaitivu","Batticaloa","Ampara","Trincomalee","Kurunegala","Puttalam","Anuradhapura","Polonnaruwa","Badulla","Monaragala","Ratnapura","Kegalle"];
+
+const LOC_CATEGORIES = ["All","Police","Hospital","Government Office","Supermarket","Restaurant","Bank","Pharmacy","Fuel Station"];
+
+/* Phone numbers use masked placeholders (XXX) — real lines only where they are widely published official hotlines. */
+const LOCATIONS = [
+  {id:1, name:"Colombo Fort Police Station", cat:"Police", district:"Colombo", city:"Colombo 01", address:"Main Street, Colombo 01", phone:"Emergency 119 · +94 11 2XX XXXX", hours:"Open 24 hours", verified:true, official:"Emergency line 119 is the island-wide Police emergency number.", icon:"🚓", hue:"linear-gradient(135deg,#123a63,#0d5e8f)"},
+  {id:2, name:"Suwa Seriya Ambulance Service", cat:"Hospital", district:"Colombo", city:"All Island", address:"National Operations Centre, Colombo", phone:"1990 (Toll free)", hours:"Open 24 hours", verified:true, official:"1990 is the official free government ambulance hotline.", icon:"🚑", hue:"linear-gradient(135deg,#1a5c3f,#17c37b)"},
+  {id:3, name:"National Hospital of Sri Lanka", cat:"Hospital", district:"Colombo", city:"Colombo 07", address:"Regent Street, Colombo 07", phone:"+94 11 2XX XXXX", hours:"Open 24 hours · OPD 7:00 AM – 4:00 PM", verified:true, official:"Official contact directory is published via the Ministry of Health.", icon:"🏥", hue:"linear-gradient(135deg,#5c1a2e,#c33a5e)"},
+  {id:4, name:"Cargills Food City — Kollupitiya", cat:"Supermarket", district:"Colombo", city:"Colombo 03", address:"Galle Road, Kollupitiya", phone:"+94 11 2XX XXXX", hours:"8:00 AM – 10:00 PM", verified:false, official:null, icon:"🛒", hue:"linear-gradient(135deg,#5e3a0d,#e0912a)"},
+  {id:5, name:"Keells Super — Kandy City Centre", cat:"Supermarket", district:"Kandy", city:"Kandy", address:"KCC Mall, Dalada Vidiya", phone:"+94 81 2XX XXXX", hours:"10:00 AM – 9:00 PM", verified:false, official:null, icon:"🛒", hue:"linear-gradient(135deg,#0d5e3a,#2ac37b)"},
+  {id:6, name:"District Secretariat — Colombo", cat:"Government Office", district:"Colombo", city:"Colombo 02", address:"Maligawatta, Colombo 10", phone:"+94 11 2XX XXXX", hours:"8:30 AM – 4:30 PM (Mon–Fri)", verified:true, official:"Divisional & District Secretariats follow government service hours.", icon:"🏛️", hue:"linear-gradient(135deg,#123a63,#3a6ec3)"},
+  {id:7, name:"Divisional Secretariat — Galle", cat:"Government Office", district:"Galle", city:"Galle", address:"Wakwella Road, Galle", phone:"+94 91 2XX XXXX", hours:"8:30 AM – 4:30 PM (Mon–Fri)", verified:true, official:null, icon:"🏛️", hue:"linear-gradient(135deg,#123a63,#3a6ec3)"},
+  {id:8, name:"The Ministry of Defence — Colombo", cat:"Government Office", district:"Colombo", city:"Colombo 03", address:"15/5 Baladaksha Mawatha", phone:"+94 11 2XX XXXX", hours:"8:30 AM – 4:30 PM", verified:true, official:null, icon:"🏛️", hue:"linear-gradient(135deg,#123a63,#3a6ec3)"},
+  {id:9, name:"Bank of Ceylon — Head Office", cat:"Bank", district:"Colombo", city:"Colombo 01", address:"Bank of Ceylon Mawatha, Fort", phone:"+94 11 2XX XXXX", hours:"9:00 AM – 3:00 PM (Mon–Fri)", verified:false, official:null, icon:"🏦", hue:"linear-gradient(135deg,#5e0d2a,#c32a5e)"},
+  {id:10, name:"People's Bank — Kandy Branch", cat:"Bank", district:"Kandy", city:"Kandy", address:"Dalada Vidiya, Kandy", phone:"+94 81 2XX XXXX", hours:"9:00 AM – 3:00 PM", verified:false, official:null, icon:"🏦", hue:"linear-gradient(135deg,#0d3a5e,#2a8ac3)"},
+  {id:11, name:"Lanka Hospitals — Pharmacy", cat:"Pharmacy", district:"Colombo", city:"Colombo 05", address:"578 Elvitigala Mawatha", phone:"+94 11 5XX XXXX", hours:"Open 24 hours", verified:false, official:null, icon:"💊", hue:"linear-gradient(135deg,#1a5c3f,#39d3a2)"},
+  {id:12, name:"Ceylon Petroleum — Colombo 03", cat:"Fuel Station", district:"Colombo", city:"Colombo 03", address:"Kollupitiya Junction", phone:"+94 11 2XX XXXX", hours:"Open 24 hours", verified:false, official:null, icon:"⛽", hue:"linear-gradient(135deg,#5e3a0d,#ffb13d)"},
+  {id:13, name:"The Old Dutch House Restaurant", cat:"Restaurant", district:"Galle", city:"Galle Fort", address:"Church Street, Galle Fort", phone:"+94 91 2XX XXXX", hours:"11:00 AM – 11:00 PM", verified:false, official:null, icon:"🍽️", hue:"linear-gradient(135deg,#3a0d5e,#a13de0)"},
+  {id:14, name:"Ministry of Public Services — Ratnapura", cat:"Government Office", district:"Ratnapura", city:"Ratnapura", address:"New Town, Ratnapura", phone:"+94 45 2XX XXXX", hours:"8:30 AM – 4:30 PM", verified:true, official:null, icon:"🏛️", hue:"linear-gradient(135deg,#123a63,#3a6ec3)"},
+  {id:15, name:"District General Hospital — Jaffna", cat:"Hospital", district:"Jaffna", city:"Jaffna", address:"Hospital Road, Jaffna", phone:"+94 21 2XX XXXX", hours:"Open 24 hours", verified:true, official:null, icon:"🏥", hue:"linear-gradient(135deg,#5c1a2e,#c33a5e)"},
+  {id:16, name:"Cargills Food City — Anuradhapura", cat:"Supermarket", district:"Anuradhapura", city:"Anuradhapura", address:"Main Street, Anuradhapura", phone:"+94 25 2XX XXXX", hours:"8:00 AM – 9:00 PM", verified:false, official:null, icon:"🛒", hue:"linear-gradient(135deg,#5e3a0d,#e0912a)"},
+  {id:17, name:"Police Station — Negombo", cat:"Police", district:"Gampaha", city:"Negombo", address:"Negombo Town Centre", phone:"Emergency 119 · +94 31 2XX XXXX", hours:"Open 24 hours", verified:true, official:"Emergency line 119 is the island-wide Police emergency number.", icon:"🚓", hue:"linear-gradient(135deg,#123a63,#0d5e8f)"},
+  {id:18, name:"Hill Country Restaurant", cat:"Restaurant", district:"Nuwara Eliya", city:"Nuwara Eliya", address:"Gregory Lake Road", phone:"+94 52 2XX XXXX", hours:"7:30 AM – 10:00 PM", verified:false, official:null, icon:"🍽️", hue:"linear-gradient(135deg,#3a0d5e,#a13de0)"},
+];
+
+const SELLERS = [
+  {id:1, name:"TechZone Colombo", district:"Colombo", rating:4.8, reviews:312, verified:true, phone:"+94 77 XXX XXXX", since:"2019", delivery:"Colombo 1-day · Island-wide 2–4 days"},
+  {id:2, name:"Kandy Gadget House", district:"Kandy", rating:4.5, reviews:187, verified:true, phone:"+94 77 XXX XXXX", since:"2020", delivery:"Central Province 1–2 days"},
+  {id:3, name:"Lanka Mobile Mart", district:"Gampaha", rating:4.2, reviews:95, verified:false, phone:"+94 71 XXX XXXX", since:"2022", delivery:"Island-wide 3–5 days"},
+  {id:4, name:"Ceylon Home Appliances", district:"Kurunegala", rating:4.6, reviews:243, verified:true, phone:"+94 76 XXX XXXX", since:"2018", delivery:"Island-wide 2–3 days"},
+  {id:5, name:"Galle Trading Co.", district:"Galle", rating:3.9, reviews:54, verified:false, phone:"+94 70 XXX XXXX", since:"2023", delivery:"Southern Province 2–3 days"},
+  {id:6, name:"Jaffna Electronics", district:"Jaffna", rating:4.4, reviews:121, verified:true, phone:"+94 77 XXX XXXX", since:"2021", delivery:"Northern Province 1–2 days"},
+];
+
+const PRODUCTS = [
+  {id:1, name:"Samsung Galaxy A55 5G (8GB/128GB)", cat:"Electronics", icon:"📱", offers:[
+    {sellerId:1, price:129500, stock:"In stock"},
+    {sellerId:3, price:132000, stock:"In stock"},
+    {sellerId:2, price:134900, stock:"Low stock"}]},
+  {id:2, name:"Xiaomi Redmi Note 13 Pro", cat:"Electronics", icon:"📱", offers:[
+    {sellerId:2, price:89900, stock:"In stock"},
+    {sellerId:6, price:87900, stock:"In stock"},
+    {sellerId:5, price:92000, stock:"In stock"}]},
+  {id:3, name:"Panasonic 1.8L Rice Cooker", cat:"Home Appliances", icon:"🍚", offers:[
+    {sellerId:4, price:18900, stock:"In stock"},
+    {sellerId:1, price:19500, stock:"In stock"},
+    {sellerId:5, price:18250, stock:"Low stock"}]},
+  {id:4, name:"Philips Airfryer HD9200 (4.1L)", cat:"Home Appliances", icon:"🍟", offers:[
+    {sellerId:4, price:32900, stock:"In stock"},
+    {sellerId:6, price:34500, stock:"In stock"},
+    {sellerId:2, price:33900, stock:"In stock"}]},
+  {id:5, name:"Kookaburra Kahuna 5.0 Cricket Bat", cat:"Sports", icon:"🏏", offers:[
+    {sellerId:5, price:24500, stock:"In stock"},
+    {sellerId:2, price:23800, stock:"In stock"},
+    {sellerId:6, price:25900, stock:"In stock"}]},
+  {id:6, name:"ASUS Vivobook 15 (i5 / 8GB / 512GB)", cat:"Electronics", icon:"💻", offers:[
+    {sellerId:1, price:189000, stock:"In stock"},
+    {sellerId:3, price:184500, stock:"Low stock"},
+    {sellerId:6, price:192000, stock:"In stock"}]},
+  {id:7, name:"LG 43\" Smart TV UHD", cat:"Electronics", icon:"📺", offers:[
+    {sellerId:4, price:98500, stock:"In stock"},
+    {sellerId:5, price:102000, stock:"In stock"},
+    {sellerId:1, price:99900, stock:"In stock"}]},
+  {id:8, name:"Butterfly Matchless Bicycle 27.5\"", cat:"Sports", icon:"🚲", offers:[
+    {sellerId:2, price:46500, stock:"In stock"},
+    {sellerId:5, price:45800, stock:"In stock"},
+    {sellerId:4, price:47900, stock:"In stock"}]},
+  {id:9, name:"Dyson V8 Cordless Vacuum", cat:"Home Appliances", icon:"🌀", offers:[
+    {sellerId:1, price:112000, stock:"In stock"},
+    {sellerId:3, price:108500, stock:"Low stock"}]},
+  {id:10, name:"Sony WH-1000XM5 Headphones", cat:"Electronics", icon:"🎧", offers:[
+    {sellerId:6, price:96500, stock:"In stock"},
+    {sellerId:1, price:94900, stock:"In stock"},
+    {sellerId:2, price:98900, stock:"In stock"}]},
+];
+
+const CAFES = [
+  {id:1, name:"Pixel Arena Esports Lounge", district:"Colombo", city:"Colombo 05", address:"128 Havelock Road", hourly:650, rating:4.9, reviews:421, specs:"RTX 4070 · 240Hz · i7-13700K", icon:"🎮", hue:"linear-gradient(135deg,#3a0d5e,#7a2ee0)"},
+  {id:2, name:"Respawn Gaming Lounge", district:"Kandy", city:"Kandy", address:"Peradeniya Road", hourly:550, rating:4.7, reviews:268, specs:"RTX 3060 · 165Hz · Ryzen 7", icon:"🎮", hue:"linear-gradient(135deg,#0d3a5e,#2a8ac3)"},
+  {id:3, name:"GG Zone Galle", district:"Galle", city:"Galle", address:"Wakwella Road", hourly:500, rating:4.5, reviews:154, specs:"RTX 4060 · 144Hz · i5-13400F", icon:"🎮", hue:"linear-gradient(135deg,#0d5e3a,#2ac37b)"},
+  {id:4, name:"Nexus Gaming Hub", district:"Jaffna", city:"Jaffna", address:"Stanley Road", hourly:480, rating:4.6, reviews:189, specs:"RTX 3060 · 144Hz · Ryzen 5", icon:"🎮", hue:"linear-gradient(135deg,#5e0d2a,#c32a5e)"},
+  {id:5, name:"HyperPlay Arena", district:"Gampaha", city:"Negombo", address:"Lewis Place", hourly:520, rating:4.4, reviews:132, specs:"RTX 4060 · 165Hz · i5-13400F", icon:"🎮", hue:"linear-gradient(135deg,#5e3a0d,#e0912a)"},
+  {id:6, name:"Elite Esports Centre", district:"Kurunegala", city:"Kurunegala", address:"Colombo Road", hourly:450, rating:4.3, reviews:98, specs:"GTX 1660S · 144Hz · i5-12400F", icon:"🎮", hue:"linear-gradient(135deg,#123a63,#3a6ec3)"},
+];
+
+const GROUNDS = [
+  {id:1, name:"Colombo Indoor Cricket Arena", district:"Colombo", city:"Colombo 07", address:"24 Barnes Place", hourly:5500, rating:4.9, reviews:512, facilities:["Turf pitch","Bowling machine","Floodlights","AC viewing lounge","Parking","Cafeteria"], icon:"🏟️", hue:"linear-gradient(135deg,#1a5c3f,#17c37b)"},
+  {id:2, name:"Kandy Indoor Sports Hub", district:"Kandy", city:"Kandy", address:"Sangaraja Mawatha", hourly:4200, rating:4.7, reviews:340, facilities:["Turf pitch","Practice nets","Floodlights","Parking","Cafeteria"], icon:"🏟️", hue:"linear-gradient(135deg,#0d3a5e,#2a8ac3)"},
+  {id:3, name:"Galle Turf House", district:"Galle", city:"Galle", address:"Richmond Hill Road", hourly:3800, rating:4.6, reviews:275, facilities:["Turf pitch","Nets","Floodlights","Parking"], icon:"🏟️", hue:"linear-gradient(135deg,#5e3a0d,#e0912a)"},
+  {id:4, name:"Negombo Indoor Stadium", district:"Gampaha", city:"Negombo", address:"Poruthota Road", hourly:3500, rating:4.4, reviews:198, facilities:["Matting pitch","Nets","Floodlights","Parking","Cafeteria"], icon:"🏟️", hue:"linear-gradient(135deg,#3a0d5e,#a13de0)"},
+  {id:5, name:"Jaffna Indoor Cricket Centre", district:"Jaffna", city:"Jaffna", address:"KKS Road", hourly:3200, rating:4.5, reviews:167, facilities:["Turf pitch","Bowling machine","Floodlights","Parking"], icon:"🏟️", hue:"linear-gradient(135deg,#5e0d2a,#c32a5e)"},
+];
+
+const PRODUCT_CATS = ["All","Electronics","Home Appliances","Sports","Fashion","Grocery","Other"];
+const HOURS = ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00"];
+const fmt = n => "LKR " + n.toLocaleString("en-US");
+
+/* Deterministic pseudo-random booked slots per venue+date */
+function bookedSet(id, dateStr){
+  let h = 0; const s = id + "|" + dateStr;
+  for(let i=0;i<s.length;i++) h = (h*31 + s.charCodeAt(i)) >>> 0;
+  const set = new Set();
+  HOURS.forEach((hr,i)=>{ const v = (h >> (i%24)) ^ (i*2654435761); if(v % 10 < 3) set.add(hr); });
+  return set;
+}
+
+/* ================= HELPERS ================= */
+const Icon = ({children}) => <span style={{fontSize:"inherit"}}>{children}</span>;
+
+function VerifyBadge(){
+  return <span className="verify"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l3 2.6 3.9-.5 1.2 3.7 3.4 1.9-1.5 3.7 1.5 3.7-3.4 1.9-1.2 3.7-3.9-.5L12 23l-3-2.6-3.9.5-1.2-3.7L.5 15.3 2 11.6.5 7.9l3.4-1.9L5.1 2.3l3.9.5z"/><path d="M10.6 15.6l-3-3 1.4-1.4 1.6 1.6 4.4-4.4 1.4 1.4z" fill="#04220f"/></svg>Verified</span>;
+}
+
+function Stars({rating}){
+  return <span style={{color:"#ffc94d",fontSize:".85rem",letterSpacing:"1px"}}>{"★".repeat(Math.round(rating))}<span style={{color:"#44597d"}}>{"★".repeat(5-Math.round(rating))}</span> <b style={{color:"var(--white)",fontSize:".82rem"}}>{rating}</b></span>;
+}
+
+function Thumb({icon,hue}){
+  return <div className="thumb" style={{background:hue||"linear-gradient(135deg,#123a63,#17c37b)"}}>{icon}</div>;
+}
+
+function Modal({title, onClose, children}){
+  useEffect(()=>{ const h=e=>{if(e.key==="Escape")onClose()}; window.addEventListener("keydown",h); return ()=>window.removeEventListener("keydown",h);},[]);
+  return <div className="overlay" onClick={e=>{if(e.target===e.currentTarget)onClose()}}>
+    <div className="modal">
+      <div className="modal-head"><h3>{title}</h3><button className="modal-x" onClick={onClose}>✕</button></div>
+      {children}
+    </div>
+  </div>;
+}
+
+function Field({label, children}){
+  return <div><label className="f">{label}</label>{children}</div>;
+}
+
+function next7Days(){
+  const out=[]; const d=new Date();
+  const names=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  for(let i=0;i<7;i++){ const x=new Date(d); x.setDate(d.getDate()+i);
+    out.push({label:names[x.getDay()], day:x.getDate(), full:x.toISOString().slice(0,10)}); }
+  return out;
+}
+
+const mapsUrl = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q + ", Sri Lanka");
+
+/* ================= APP ================= */
+function App(){
+  const [page, setPage] = useState("home");
+  const [role, setRole] = useState(null);           // customer | seller | owner | admin
+  const [query, setQuery] = useState("");
+  const [scope, setScope] = useState("all");
+  const [toast, setToast] = useState(null);
+  const [bookings, setBookings] = useState(()=>{ try{ return JSON.parse(localStorage.getItem("lf_bookings")||"[]"); }catch(e){ return []; } });
+  const [blockedSlots, setBlockedSlots] = useState(()=>{ try{ return JSON.parse(localStorage.getItem("lf_blocked")||"{}"); }catch(e){ return {}; } });
+  const [userListings, setUserListings] = useState(()=>{ try{ return JSON.parse(localStorage.getItem("lf_listings")||"[]"); }catch(e){ return []; } });
+  const [userProducts, setUserProducts] = useState(()=>{ try{ return JSON.parse(localStorage.getItem("lf_products")||"[]"); }catch(e){ return []; } });
+
+  useEffect(()=>{ localStorage.setItem("lf_bookings", JSON.stringify(bookings)); },[bookings]);
+  useEffect(()=>{ localStorage.setItem("lf_blocked", JSON.stringify(blockedSlots)); },[blockedSlots]);
+  useEffect(()=>{ localStorage.setItem("lf_listings", JSON.stringify(userListings)); },[userListings]);
+  useEffect(()=>{ localStorage.setItem("lf_products", JSON.stringify(userProducts)); },[userProducts]);
+
+  const showToast = msg => { setToast(msg); setTimeout(()=>setToast(null), 2800); };
+  const allLocations = useMemo(()=>[...LOCATIONS, ...userListings], [userListings]);
+  const allProducts = useMemo(()=>[...PRODUCTS, ...userProducts], [userProducts]);
+
+  const ctx = { page, setPage, role, setRole, query, setQuery, scope, setScope, showToast,
+    bookings, setBookings, blockedSlots, setBlockedSlots, userListings, setUserListings,
+    userProducts, setUserProducts, allLocations, allProducts };
+
+  const navigate = p => { setPage(p); window.scrollTo({top:0}); };
+
+  return <div>
+    <Navbar {...ctx} navigate={navigate}/>
+    {page==="home" && <Hero {...ctx} navigate={navigate}/>}
+    {page==="home" && <HomeSections {...ctx} navigate={navigate}/>}
+    {page==="locations" && <LocationsPage {...ctx}/>}
+    {page==="products" && <ProductsPage {...ctx}/>}
+    {page==="cafes" && <VenuePage {...ctx} type="cafe" title="Gaming Cafes" eyebrow="Gaming Cafe Booking" blurb="Find and book gaming cafes across Sri Lanka. Compare hourly rates, specs and live availability."/>}
+    {page==="grounds" && <VenuePage {...ctx} type="ground" title="Indoor Cricket Grounds" eyebrow="Indoor Cricket Booking" blurb="Reserve premium indoor cricket grounds in every major city. Check facilities, turf quality and real-time slot availability."/>}
+    {page==="dashboard" && <Dashboard {...ctx}/>}
+    {page==="register-seller" && <SellerRegister {...ctx} navigate={navigate}/>}
+    <Footer navigate={navigate}/>
+    {toast && <div className="toast">✅ {toast}</div>}
+  </div>;
+}
+
+/* ================= NAVBAR ================= */
+function Navbar({page, setPage, role, setRole, navigate, showToast}){
+  const [open, setOpen] = useState(false);
+  const links = [["home","Home"],["locations","Locations"],["products","Products"],["cafes","Gaming Cafes"],["grounds","Cricket Grounds"]];
+  const go = p => { navigate(p); setOpen(false); };
+  return <nav className="navbar">
+    <div className="nav-inner">
+      <div className="logo" onClick={()=>go("home")}><div className="logo-mark">🇱🇰</div>Lanka<b>Find</b></div>
+      <button className="burger" onClick={()=>setOpen(!open)}>☰</button>
+      <div className={"nav-links"+(open?" open":"")}>
+        {links.map(([id,label])=><a key={id} href="#" className={page===id?"active":""} onClick={e=>{e.preventDefault();go(id);}}>{label}</a>)}
+        {role
+          ? <><a href="#" className={page==="dashboard"?"active":""} onClick={e=>{e.preventDefault();go("dashboard");}}>Dashboard</a>
+              <button className="btn btn-ghost btn-sm" onClick={()=>{setRole(null);showToast("Signed out");}}>Sign out</button></>
+          : <>
+              <a href="#" onClick={e=>{e.preventDefault();setRole("customer");showToast("Signed in as Demo Customer");}}>Sign in</a>
+              <button className="btn btn-green btn-sm" onClick={()=>{setRole("customer");go("dashboard");showToast("Account created — welcome to LankaFind!");}}>Get Started</button>
+            </>}
+      </div>
+    </div>
+  </nav>;
+}
+
+/* ================= HERO ================= */
+function Hero({query, setQuery, scope, setScope, navigate}){
+  const doSearch = e => { e.preventDefault(); navigate(scope==="all"?"locations":scope); };
+  return <header className="hero">
+    <div className="hero-inner">
+      <div className="hero-badge">🇱🇰 Now covering all 25 districts of Sri Lanka</div>
+      <h1>Find Anything.<br/><span>Anywhere.</span></h1>
+      <p>One platform to discover locations, compare product prices, and book gaming cafes & indoor cricket grounds — from Jaffna to Matara.</p>
+      <form className="searchbar" onSubmit={doSearch}>
+        <select value={scope} onChange={e=>setScope(e.target.value)}>
+          <option value="all">Everything</option>
+          <option value="locations">Locations</option>
+          <option value="products">Products</option>
+          <option value="cafes">Gaming Cafes</option>
+          <option value="grounds">Cricket Grounds</option>
+        </select>
+        <input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Try &quot;police station Kandy&quot;, &quot;Galaxy A55&quot;, &quot;indoor cricket&quot;…"/>
+        <button className="btn btn-green" type="submit">🔍 Search</button>
+      </form>
+      <div className="chips">
+        {[["🚓 Police","police"],["🏥 Hospitals","hospital"],["🛒 Supermarkets","supermarket"],["🎮 Gaming Cafes","gaming"],["🏟️ Cricket Grounds","cricket"],["💻 Electronics","electronics"]].map(([label,k])=>
+          <button key={k} className="chip" onClick={()=>{setQuery(label.split(" ").slice(1).join(" "));navigate(k==="gaming"?"cafes":k==="cricket"?"grounds":k==="electronics"?"products":"locations");}}>{label}</button>)}
+      </div>
+      <div className="hero-stats">
+        <div className="hstat"><b>25</b><span>Districts</span></div>
+        <div className="hstat"><b>10k+</b><span>Locations</span></div>
+        <div className="hstat"><b>1.2k+</b><span>Verified Sellers</span></div>
+        <div className="hstat"><b>300+</b><span>Bookable Venues</span></div>
+      </div>
+    </div>
+  </header>;
+}
+
+function HomeSections({navigate, allLocations, allProducts}){
+  const featured = allLocations.filter(l=>l.verified).slice(0,3);
+  const topCafe = CAFES.slice(0,3);
+  return <div style={{maxWidth:1280,margin:"0 auto",padding:"0 24px"}}>
+    <div className="feature-strip">
+      <div className="feature"><div className="f-ic">📍</div><h4>Location Finder</h4><p>Police, hospitals, government offices, supermarkets & businesses with official contacts.</p><button className="btn btn-outline btn-sm" style={{marginTop:14}} onClick={()=>navigate("locations")}>Explore →</button></div>
+      <div className="feature"><div className="f-ic">🛍️</div><h4>Smart Product Finder</h4><p>Compare prices across multiple Sri Lankan sellers and always pay the lowest price.</p><button className="btn btn-outline btn-sm" style={{marginTop:14}} onClick={()=>navigate("products")}>Compare →</button></div>
+      <div className="feature"><div className="f-ic">🎮</div><h4>Gaming Cafe Booking</h4><p>Book high-spec gaming PCs by the hour at top-rated cafes island-wide.</p><button className="btn btn-outline btn-sm" style={{marginTop:14}} onClick={()=>navigate("cafes")}>Book Now →</button></div>
+      <div className="feature"><div className="f-ic">🏏</div><h4>Indoor Cricket Grounds</h4><p>Reserve turf indoor grounds with floodlights, nets and full facilities.</p><button className="btn btn-outline btn-sm" style={{marginTop:14}} onClick={()=>navigate("grounds")}>Reserve →</button></div>
+    </div>
+  </div>;
+}
+
+/* ================= LOCATIONS ================= */
+function LocationsPage({allLocations, query, setQuery, showToast}){
+  const [cat, setCat] = useState("All");
+  const [district, setDistrict] = useState("All");
+  const [city, setCity] = useState("");
+  const [selected, setSelected] = useState(null);
+  const cities = useMemo(()=>[...new Set(allLocations.filter(l=>district==="All"||l.district===district).map(l=>l.city))].sort(),[district,allLocations]);
+  const results = useMemo(()=>allLocations.filter(l=>{
+    const q = query.trim().toLowerCase();
+    const mq = !q || (l.name+" "+l.cat+" "+l.city+" "+l.district+" "+l.address).toLowerCase().includes(q);
+    return mq && (cat==="All"||l.cat===cat) && (district==="All"||l.district===district) && (!city || l.city===city);
+  }),[allLocations,query,cat,district,city]);
+  return <div className="page">
+    <div className="section-head">
+      <div><div className="eyebrow">Location Finder</div><h2>Find any place in Sri Lanka</h2><p>Verified phone numbers, addresses, opening hours and directions. Government institutions prioritised with official contact lines.</p></div>
+      <button className="btn btn-green" onClick={()=>showToast("Listing portal — connect to API to submit a new location")}>+ Add a Listing</button>
+    </div>
+    <div className="filters">
+      <div className="field"><label>Search</label><input className="inp" placeholder="Name, category, street…" value={query} onChange={e=>setQuery(e.target.value)}/></div>
+      <div className="field"><label>Category</label><select className="inp" value={cat} onChange={e=>setCat(e.target.value)}>{LOC_CATEGORIES.map(c=><option key={c}>{c}</option>)}</select></div>
+      <div className="field"><label>District</label><select className="inp" value={district} onChange={e=>{setDistrict(e.target.value);setCity("");}}><option>All</option>{DISTRICTS.map(d=><option key={d}>{d}</option>)}</select></div>
+      <div className="field"><label>City</label><select className="inp" value={city} onChange={e=>setCity(e.target.value)}><option value="">All cities</option>{cities.map(c=><option key={c}>{c}</option>)}</select></div>
+    </div>
+    <div className="results-note">Showing <b>{results.length}</b> locations {district!=="All" && <>in <b>{district}</b> District</>}</div>
+    {results.length===0 && <div className="empty"><div className="big">🗺️</div>No locations match your filters. Try a different district or category.</div>}
+    <div className="grid grid-3">
+      {results.map(l=><div className="card" key={l.id}>
+        <Thumb icon={l.icon} hue={l.hue}/>
+        <h3>{l.name} {l.verified && <VerifyBadge/>}</h3>
+        <div className="sub">{l.address} · {l.city}, {l.district} District</div>
+        <div className="meta-row">
+          <span className="pill">{l.cat}</span>
+          <span className="pill green">🕒 {l.hours}</span>
+        </div>
+        <div className="actions">
+          <button className="btn btn-outline btn-sm" onClick={()=>setSelected(l)}>Details</button>
+          <a className="btn btn-ghost btn-sm" href={mapsUrl(l.name+" "+l.address)} target="_blank" rel="noreferrer">📍 Maps</a>
+        </div>
+      </div>)}
+    </div>
+    {selected && <Modal title={selected.name} onClose={()=>setSelected(null)}>
+      <Thumb icon={selected.icon} hue={selected.hue}/>
+      <div className="detail-row"><span>Category</span><b>{selected.cat}</b></div>
+      <div className="detail-row"><span>Address</span><b>{selected.address}</b></div>
+      <div className="detail-row"><span>City / District</span><b>{selected.city} · {selected.district}</b></div>
+      <div className="detail-row"><span>Phone</span><b>{selected.phone}</b></div>
+      <div className="detail-row"><span>Opening hours</span><b>{selected.hours}</b></div>
+      <div className="detail-row"><span>Status</span><b>{selected.verified ? "✅ Officially verified" : "Community listing"}</b></div>
+      {selected.official && <div className="official-note">🏛️ <b>Official source:</b> {selected.official}</div>}
+      <a className="map-link" href={mapsUrl(selected.name+" "+selected.address)} target="_blank" rel="noreferrer">Open in Google Maps ↗</a>
+    </Modal>}
+  </div>;
+}
+
+/* ================= PRODUCTS ================= */
+function ProductsPage({allProducts, query, setQuery, navigate, showToast, role, setRole}){
+  const [cat, setCat] = useState("All");
+  const [district, setDistrict] = useState("All");
+  const [sort, setSort] = useState("low");
+  const [selected, setSelected] = useState(null);
+  const sellerOf = id => SELLERS.find(s=>s.id===id);
+
+  const results = useMemo(()=>{
+    const q = query.trim().toLowerCase();
+    let list = allProducts.filter(p=>{
+      const mq = !q || (p.name+" "+p.cat).toLowerCase().includes(q);
+      const offers = p.offers.filter(o=>district==="All"||sellerOf(o.sellerId).district===district);
+      return mq && (cat==="All"||p.cat===cat) && offers.length>0;
+    });
+    list = list.map(p=>({...p, offers:p.offers.filter(o=>district==="All"||sellerOf(o.sellerId).district===district)}));
+    return list.sort((a,b)=>{
+      if(sort==="low") return Math.min(...a.offers.map(o=>o.price)) - Math.min(...b.offers.map(o=>o.price));
+      if(sort==="high") return Math.max(...b.offers.map(o=>o.price)) - Math.max(...a.offers.map(o=>o.price));
+      return a.name.localeCompare(b.name);
+    });
+  },[allProducts,query,cat,district,sort]);
+
+  const lowestOffer = p => p.offers.reduce((m,o)=>o.price<m.price?o:m, p.offers[0]);
+
+  return <div className="page">
+    <div className="section-head">
+      <div><div className="eyebrow">Smart Product Finder</div><h2>Compare prices. Pay the lowest.</h2><p>Type any product and instantly compare live offers from multiple Sri Lankan sellers — ratings, delivery and direct contact included.</p></div>
+      <button className="btn btn-green" onClick={()=>navigate("register-seller")}>Become a Seller</button>
+    </div>
+    <div className="filters">
+      <div className="field" style={{flex:2}}><label>I want to buy</label><input className="inp" placeholder="Type any product — e.g. &quot;rice cooker&quot;, &quot;cricket bat&quot;, &quot;headphones&quot;…" value={query} onChange={e=>setQuery(e.target.value)}/></div>
+      <div className="field"><label>Category</label><select className="inp" value={cat} onChange={e=>setCat(e.target.value)}>{PRODUCT_CATS.map(c=><option key={c}>{c}</option>)}</select></div>
+      <div className="field"><label>Seller District</label><select className="inp" value={district} onChange={e=>setDistrict(e.target.value)}><option>All</option>{DISTRICTS.map(d=><option key={d}>{d}</option>)}</select></div>
+      <div className="field"><label>Sort by</label><select className="inp" value={sort} onChange={e=>setSort(e.target.value)}><option value="low">Lowest price first</option><option value="high">Highest price first</option><option value="name">Name A–Z</option></select></div>
+    </div>
+    <div className="compare-strip">💡 <span>Found <b>{results.length} products</b> {district!=="All" && <>from sellers in <b>{district}</b></>}. Prices are live mock data — arrange payment & delivery directly with sellers.</span>
+      {role!=="seller" && <button className="btn btn-outline btn-sm" onClick={()=>navigate("register-seller")}>Sell on LankaFind</button>}
+    </div>
+    {results.length===0 && <div className="empty"><div className="big">🔎</div>No products match. Try a broader search or another district.</div>}
+    <div className="grid grid-3">
+      {results.map(p=>{ const low = lowestOffer(p); const ls = sellerOf(low.sellerId); return <div className="card" key={p.id}>
+        <span className="lowest-tag">LOWEST {fmt(low.price)}</span>
+        <Thumb icon={p.icon} hue="linear-gradient(135deg,#12254a,#1d4e89)"/>
+        <h3>{p.name}</h3>
+        <div className="sub">{p.cat} · {p.offers.length} seller{p.offers.length>1?"s":""} offering this item</div>
+        <div className="meta-row">
+          <span className="pill green">{fmt(Math.min(...p.offers.map(o=>o.price)))} – {fmt(Math.max(...p.offers.map(o=>o.price)))}</span>
+          <span className="pill">📦 {low.stock}</span>
+        </div>
+        <div className="actions">
+          <button className="btn btn-green btn-sm" onClick={()=>setSelected(p)}>Compare {p.offers.length} Offers</button>
+        </div>
+      </div>;})}
+    </div>
+    {selected && <Modal title={selected.name} onClose={()=>setSelected(null)}>
+      <div className="sub" style={{marginBottom:14}}>{selected.cat} · price comparison across {selected.offers.length} sellers</div>
+      {[...selected.offers].sort((a,b)=>a.price-b.price).map((o,i)=>{
+        const s = sellerOf(o.sellerId);
+        return <div key={o.sellerId} className="card" style={{padding:16,marginBottom:12, borderColor:i===0?"rgba(23,195,123,.5)":"var(--line)"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:10,flexWrap:"wrap"}}>
+            <div>
+              <b>{s.name}</b> {s.verified && <VerifyBadge/>}
+              <div style={{marginTop:4}}><Stars rating={s.rating}/> <span style={{color:"var(--muted)",fontSize:".8rem"}}>({s.reviews} reviews) · {s.district} District</span></div>
+            <div className="meta-row" style={{marginTop:8}}>
+              <span className={"pill "+(o.stock==="In stock"?"green":"amber")}>{o.stock}</span>
+              <span className="pill">🚚 {s.delivery}</span>
+            </div>
+            </div>
+            <div style={{textAlign:"right"}}>
+              <div className="price">{fmt(o.price)}</div>
+              {i===0 && <span className="pill green" style={{marginTop:6}}>🏷️ Best price</span>}
+            </div>
+          </div>
+          <div className="actions">
+            <button className="btn btn-green btn-sm" onClick={()=>showToast("Contact request sent to "+s.name+" ("+s.phone+"). Arrange payment directly with the seller.")}>📞 Contact Seller</button>
+            <button className="btn btn-ghost btn-sm" onClick={()=>showToast("Offer from "+s.name+" saved to your dashboard.")}>♡ Save</button>
+          </div>
+        </div>;})}
+      <div className="official-note">🤝 LankaFind connects buyers and sellers. Payments are arranged directly between customer and seller — always meet in safe public locations for in-person deals.</div>
+    </Modal>}
+  </div>;
+}
+
+/* ================= VENUES (cafes & grounds) ================= */
+function VenuePage({type, title, eyebrow, blurb, showToast, bookings, setBookings}){
+  const venues = type==="cafe" ? CAFES : GROUNDS;
+  const [district, setDistrict] = useState("All");
+  const [maxRate, setMaxRate] = useState(6000);
+  const [selected, setSelected] = useState(null);
+  const results = venues.filter(v=>(district==="All"||v.district===district)&&v.hourly<=maxRate);
+  const icon = type==="cafe" ? "🎮" : "🏏";
+  return <div className="page">
+    <div className="section-head">
+      <div><div className="eyebrow">{eyebrow}</div><h2>{title}</h2><p>{blurb}</p></div>
+      <button className="btn btn-green" onClick={()=>showToast("Venue registration — owner onboarding will connect to the API.")}>Register Your Venue</button>
+    </div>
+    <div className="filters">
+      <div className="field"><label>District</label><select className="inp" value={district} onChange={e=>setDistrict(e.target.value)}><option>All</option>{DISTRICTS.map(d=><option key={d}>{d}</option>)}</select></div>
+      <div className="field"><label>Max hourly rate — {fmt(maxRate)}/hr</label><input type="range" min={300} max={6000} step={100} value={maxRate} onChange={e=>setMaxRate(+e.target.value)} style={{accentColor:"var(--green)",padding:"12px 0"}}/></div>
+    </div>
+    <div className="results-note">Showing <b>{results.length}</b> venues {district!=="All" && <>in <b>{district}</b></>}</div>
+    {results.length===0 && <div className="empty"><div className="big">{icon}</div>No venues match your filters. Raise the hourly rate or choose another district.</div>}
+    <div className="grid grid-3">
+      {results.map(v=><div className="card" key={v.id}>
+        <Thumb icon={v.icon} hue={v.hue}/>
+        <h3>{v.name}</h3>
+        <div className="sub">{v.address} · {v.city}, {v.district} District</div>
+        <div style={{marginTop:8}}><Stars rating={v.rating}/> <span style={{color:"var(--muted)",fontSize:".8rem"}}>({v.reviews})</span></div>
+        <div className="meta-row">
+          <span className="pill green">⏱️ {fmt(v.hourly)}/hr</span>
+          {type==="cafe"
+            ? <span className="pill">🖥️ {v.specs}</span>
+            : v.facilities.slice(0,3).map(f=><span key={f} className="pill">✔ {f}</span>)}
+        </div>
+        <div className="actions">
+          <button className="btn btn-green btn-sm" onClick={()=>setSelected(v)}>{type==="cafe"?"Book Slots":"Reserve Ground"}</button>
+          <a className="btn btn-ghost btn-sm" href={mapsUrl(v.name+" "+v.address)} target="_blank" rel="noreferrer">📍 Maps</a>
+        </div>
+      </div>)}
+    </div>
+    {selected && <BookingModal venue={selected} type={type} {...{showToast, bookings, setBookings}} onClose={()=>setSelected(null)}/>}
+  </div>;
+}
+
+function BookingModal({venue, type, onClose, showToast, bookings, setBookings}){
+  const days = next7Days();
+  const [day, setDay] = useState(days[0].full);
+  const [slots, setSlots] = useState([]);
+  const taken = bookedSet(venue.id*7+(type==="cafe"?1:0), day);
+  const mine = bookings.filter(b=>b.venueId===venue.id && b.type===type && b.date===day && b.status!=="Cancelled").flatMap(b=>b.slots);
+  const isGround = type==="ground";
+  const maxSel = isGround ? 3 : 6;
+  const toggle = hr => {
+    if(taken.has(hr)) return;
+    setSlots(s=>s.includes(hr)?s.filter(x=>x!==hr):(s.length>=maxSel?s:[...s,hr].sort()));
+  };
+  const total = slots.length * venue.hourly;
+  const confirm = ()=>{
+    if(!slots.length) return;
+    setBookings([...bookings,{id:Date.now(), venueId:venue.id, type, venueName:venue.name, date:day, slots, total, status:"Confirmed", customer:"Demo Customer"}]);
+    showToast((isGround?"Ground reserved — ":"Booking confirmed — ")+slots.length+" slot(s) at "+venue.name+" on "+day);
+    onClose();
+  };
+  return <Modal title={venue.name} onClose={onClose}>
+    <Thumb icon={venue.icon} hue={venue.hue}/>
+    <div className="sub" style={{marginBottom:6}}>{venue.address} · {fmt(venue.hourly)}/hr {isGround ? "· turf & full facilities" : "· "+venue.specs}</div>
+    {isGround && <div className="meta-row" style={{marginBottom:14}}>{venue.facilities.map(f=><span key={f} className="pill">✔ {f}</span>)}</div>}
+    <label className="f">Select date</label>
+    <div className="days">{days.map(d=><div key={d.full} className={"day"+(day===d.full?" sel":"")} onClick={()=>{setDay(d.full);setSlots([]);}}><small>{d.label}</small><b>{d.day}</b></div>)}</div>
+    <label className="f" style={{marginTop:14}}>Available time slots — {isGround?"max 3 per reservation":"select multiple"}</label>
+    <div className="slots">
+      {HOURS.map(hr=>{
+        const booked = taken.has(hr) && !mine.includes(hr);
+        const mineHere = mine.includes(hr);
+        return <div key={hr} className={"slot"+(booked?" booked":"")+(slots.includes(hr)?" sel":"")+(mineHere && !slots.includes(hr)?" booked":"")}
+          style={mineHere?{borderColor:"var(--green)",color:"var(--green)"}:{}}
+          onClick={()=>mineHere?null:toggle(hr)}
+          title={mineHere?"Already booked by you":booked?"Already booked":"Available"}>
+          {hr}{mineHere?" ✓":""}
+        </div>;})}
+    </div>
+    <div className="detail-row" style={{marginTop:16}}><span>Selected</span><b>{slots.length? slots.join(", ") : "—"}</b></div>
+    <div className="detail-row"><span>Total ({slots.length} × {fmt(venue.hourly)})</span><b style={{color:"var(--green)",fontSize:"1.1rem"}}>{fmt(total)}</b></div>
+    <button className="btn btn-green" style={{width:"100%",marginTop:16,padding:13}} disabled={!slots.length} onClick={confirm}>{isGround?"Confirm Ground Reservation":"Confirm Booking"}</button>
+  </Modal>;
+}
+
+/* ================= DASHBOARD ================= */
+function Dashboard({role, setRole, bookings, setBookings, blockedSlots, setBlockedSlots, userProducts, setUserProducts, userListings, setUserListings, allProducts, showToast}){
+  const tabs = [
+    ["customer","🧑 Customer","My bookings & saved items"],
+    ["seller","🛍️ Seller","My products & offers"],
+    ["owner","🏟️ Business Owner","Venues & reservations"],
+    ["admin","🛡️ Administrator","Platform overview"],
+  ];
+  const active = tabs.find(t=>t[0]===role) ? role : "customer";
+  return <div className="page">
+    <div className="section-head"><div><div className="eyebrow">Dashboard</div><h2>Welcome back 👋</h2><p>Everything you manage on LankaFind, in one place. Switch roles to explore each dashboard.</p></div></div>
+    <div className="dash">
+      <aside className="side">
+        <div className="side-user"><div className="avatar">D</div><div><b>Demo User</b><span>demo@lankafind.lk</span></div></div>
+        {tabs.map(([id,label])=><a key={id} className={active===id?"active":""} onClick={()=>setRole(id)}>{label}</a>)}
+      </aside>
+      <div>
+        {active==="customer" && <CustomerDash {...{bookings, setBookings, showToast}}/>}
+        {active==="seller" && <SellerDash {...{userProducts, setUserProducts, showToast}}/>}
+        {active==="owner" && <OwnerDash {...{bookings, setBookings, blockedSlots, setBlockedSlots, showToast}}/>}
+        {active==="admin" && <AdminDash {...{allProducts, bookings, userListings, showToast}}/>}
+      </div>
+    </div>
+  </div>;
+}
+
+function CustomerDash({bookings, setBookings, showToast}){
+  const cancel = id => { setBookings(bookings.map(b=>b.id===id?{...b,status:"Cancelled"}:b)); showToast("Booking cancelled."); };
+  const active = bookings.filter(b=>b.status==="Confirmed");
+  return <>
+    <div className="stat-cards">
+      <div className="stat-card"><b>{active.length}</b><span>Active bookings</span></div>
+      <div className="stat-card"><b>{fmt(active.reduce((s,b)=>s+b.total,0))}</b><span>Total spent</span></div>
+      <div className="stat-card"><b>4</b><span>Saved places</span></div>
+    </div>
+    <div className="panel"><h3>My Bookings</h3>
+      {bookings.length===0 && <div className="empty"><div className="big">📅</div>No bookings yet. Head to Gaming Cafes or Cricket Grounds to make your first reservation.</div>}
+      {bookings.length>0 && <div className="tbl-wrap"><table>
+        <thead><tr><th>Venue</th><th>Date</th><th>Slots</th><th>Total</th><th>Status</th><th></th></tr></thead>
+        <tbody>{bookings.map(b=><tr key={b.id}>
+          <td><b>{b.venueName}</b><br/><span style={{color:"var(--muted)",fontSize:".78rem"}}>{b.type==="cafe"?"Gaming Cafe":"Indoor Cricket"}</span></td>
+          <td>{b.date}</td><td>{b.slots.join(", ")}</td><td style={{color:"var(--green)",fontWeight:700}}>{fmt(b.total)}</td>
+          <td><span className={"pill "+(b.status==="Confirmed"?"green":"red")}>{b.status}</span></td>
+          <td>{b.status==="Confirmed" && <button className="btn btn-danger btn-sm" onClick={()=>cancel(b.id)}>Cancel</button>}</td>
+        </tr>)}</tbody>
+      </table></div>}
+    </div>
+    <div className="panel"><h3>Saved Locations</h3>
+      <div className="meta-row"><span className="pill">🏥 National Hospital of Sri Lanka</span><span className="pill">🚓 Colombo Fort Police Station</span><span className="pill">🛒 Keells Super — Kandy</span><span className="pill">🏟️ Colombo Indoor Cricket Arena</span></div>
+    </div>
+  </>;
+}
+
+function SellerDash({userProducts, setUserProducts, showToast}){
+  const [form, setForm] = useState({name:"", cat:"Electronics", price:"", stock:"In stock"});
+  const add = e => {
+    e.preventDefault();
+    if(!form.name || !form.price) return;
+    setUserProducts([...userProducts, {id:Date.now(), name:form.name, cat:form.cat, icon:"📦",
+      offers:[{sellerId:1, price:+form.price, stock:form.stock}]}]);
+    setForm({name:"", cat:"Electronics", price:"", stock:"In stock"});
+    showToast("Product listed! Pending admin approval before going live.");
+  };
+  return <>
+    <div className="stat-cards">
+      <div className="stat-card"><b>{PRODUCTS.filter(p=>p.offers.some(o=>o.sellerId===1)).length + userProducts.length}</b><span>My listings</span></div>
+      <div className="stat-card"><b>4.8 ★</b><span>Store rating</span></div>
+      <div className="stat-card"><b className="verify" style={{fontSize:"1.1rem"}}>✔ Verified</b><span>Seller status</span></div>
+    </div>
+    <div className="panel"><h3>+ Add New Product</h3>
+      <form onSubmit={add} className="form-grid">
+        <Field label="Product name"><input className="inp" placeholder="e.g. JBL Flip 6 Speaker" value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></Field>
+        <Field label="Category"><select className="inp" value={form.cat} onChange={e=>setForm({...form,cat:e.target.value})}>{PRODUCT_CATS.slice(1).map(c=><option key={c}>{c}</option>)}</select></Field>
+        <Field label="Price (LKR)"><input className="inp" type="number" min="1" placeholder="e.g. 45000" value={form.price} onChange={e=>setForm({...form,price:e.target.value})}/></Field>
+        <Field label="Stock"><select className="inp" value={form.stock} onChange={e=>setForm({...form,stock:e.target.value})}><option>In stock</option><option>Low stock</option></select></Field>
+        <div className="full"><button className="btn btn-green" type="submit">Publish Listing</button></div>
+      </form>
+    </div>
+    <div className="panel"><h3>My Live Offers</h3>
+      <div className="tbl-wrap"><table>
+        <thead><tr><th>Product</th><th>Category</th><th>My Price</th><th>Lowest on Platform</th><th>Position</th></tr></thead>
+        <tbody>
+        {PRODUCTS.filter(p=>p.offers.some(o=>o.sellerId===1)).map(p=>{
+          const mine = p.offers.find(o=>o.sellerId===1); const low = Math.min(...p.offers.map(o=>o.price));
+          const pos = mine.price===low ? "🏆 Cheapest" : "+"+fmt(mine.price-low)+" above lowest";
+          return <tr key={p.id}><td>{p.icon} {p.name}</td><td>{p.cat}</td><td style={{color:"var(--green)",fontWeight:700}}>{fmt(mine.price)}</td><td>{fmt(low)}</td><td>{pos}</td></tr>;
+        })}
+        {userProducts.map(p=><tr key={p.id}><td>{p.icon} {p.name}</td><td>{p.cat}</td><td style={{color:"var(--green)",fontWeight:700}}>{fmt(p.offers[0].price)}</td><td>{fmt(p.offers[0].price)}</td><td><span className="pill amber">Pending approval</span></td></tr>)}
+        </tbody>
+      </table></div>
+    </div>
+    <div className="panel"><h3>Recent Customer Inquiries</h3>
+      <div className="tbl-wrap"><table><thead><tr><th>Product</th><th>Customer</th><th>Message</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>Samsung Galaxy A55</td><td>N. Perera (Colombo)</td><td>“Is this the official agent warranty unit?”</td><td><button className="btn btn-outline btn-sm" onClick={()=>showToast("Reply sent via in-app chat (mock).")}>Reply</button></td></tr>
+        <tr><td>ASUS Vivobook 15</td><td>S. Fernando (Gampaha)</td><td>“Can you deliver to Negombo?”</td><td><button className="btn btn-outline btn-sm" onClick={()=>showToast("Reply sent via in-app chat (mock).")}>Reply</button></td></tr>
+      </tbody></table></div>
+    </div>
+  </>;
+}
+
+function OwnerDash({bookings, setBookings, blockedSlots, setBlockedSlots, showToast}){
+  const venues = [...CAFES.map(c=>({...c, kind:"Gaming Cafe"})), ...GROUNDS.map(g=>({...g, kind:"Cricket Ground"}))];
+  const reservations = bookings.filter(b=>b.status==="Confirmed");
+  const [blockVenue, setBlockVenue] = useState(venues[0].id);
+  const [blockDate, setBlockDate] = useState(next7Days()[0].full);
+  const [blockHour, setBlockHour] = useState(HOURS[0]);
+  const key = blockVenue+"|"+blockDate;
+  const toggleBlock = ()=>{
+    const cur = new Set(blockedSlots[key]||[]);
+    cur.has(blockHour)?cur.delete(blockHour):cur.add(blockHour);
+    setBlockedSlots({...blockedSlots,[key]:[...cur]});
+    showToast(cur.has(blockHour)?"Slot blocked for maintenance.":"Slot unblocked.");
+  };
+  return <>
+    <div className="stat-cards">
+      <div className="stat-card"><b>2</b><span>My venues</span></div>
+      <div className="stat-card"><b>{reservations.length}</b><span>Active reservations</span></div>
+      <div className="stat-card"><b>{fmt(reservations.reduce((s,b)=>s+b.total,0))}</b><span>Expected revenue</span></div>
+    </div>
+    <div className="panel"><h3>Reservations — Incoming</h3>
+      {reservations.length===0 && <div className="empty"><div className="big">📭</div>No reservations yet. Share your venue link to start receiving bookings.</div>}
+      {reservations.length>0 && <div className="tbl-wrap"><table>
+        <thead><tr><th>Customer</th><th>Venue</th><th>Date</th><th>Slots</th><th>Total</th><th>Action</th></tr></thead>
+        <tbody>{reservations.map(b=><tr key={b.id}>
+          <td><b>{b.customer}</b></td><td>{b.venueName}</td><td>{b.date}</td><td>{b.slots.join(", ")}</td>
+          <td style={{color:"var(--green)",fontWeight:700}}>{fmt(b.total)}</td>
+          <td><button className="btn btn-danger btn-sm" onClick={()=>{setBookings(bookings.map(x=>x.id===b.id?{...x,status:"Cancelled"}:x));showToast("Reservation declined.");}}>Decline</button></td>
+        </tr>)}</tbody></table></div>}
+    </div>
+    <div className="panel"><h3>Manage Availability</h3>
+      <div className="form-grid">
+        <Field label="Venue"><select className="inp" value={blockVenue} onChange={e=>setBlockVenue(+e.target.value)}>{venues.map(v=><option key={v.id+v.kind} value={v.id}>{v.name}</option>)}</select></Field>
+        <Field label="Date"><select className="inp" value={blockDate} onChange={e=>setBlockDate(e.target.value)}>{next7Days().map(d=><option key={d.full} value={d.full}>{d.full}</option>)}</select></Field>
+        <Field label="Hour"><select className="inp" value={blockHour} onChange={e=>setBlockHour(e.target.value)}>{HOURS.map(h=><option key={h}>{h}</option>)}</select></Field>
+      </div>
+      <div style={{marginTop:14}}>
+        {(blockedSlots[key]||[]).length>0
+          ? <div className="meta-row">{(blockedSlots[key]).map(h=><span key={h} className="pill red">🚫 {h}</span>)}</div>
+          : <div className="sub">No blocked slots for this venue & date.</div>}
+        <button className="btn btn-danger btn-sm" style={{marginTop:12}} onClick={toggleBlock}>{(blockedSlots[key]||[]).includes(blockHour)?"Unblock "+blockHour:"Block "+blockHour+" (maintenance)"}</button>
+      </div>
+    </div>
+  </>;
+}
+
+function AdminDash({allProducts, bookings, userListings, showToast}){
+  const pending = userListings.filter(l=>l.pending);
+  return <>
+    <div className="stat-cards">
+      <div className="stat-card"><b>10,482</b><span>Total listings</span></div>
+      <div className="stat-card"><b>1,238</b><span>Verified sellers</span></div>
+      <div className="stat-card"><b>304</b><span>Bookable venues</span></div>
+      <div className="stat-card"><b>25 / 25</b><span>Districts live</span></div>
+    </div>
+    <div className="panel"><h3>Pending Approvals</h3>
+      {pending.length===0 && <div className="empty"><div className="big">✨</div>All caught up — no listings awaiting review.</div>}
+      {pending.length>0 && <div className="tbl-wrap"><table><thead><tr><th>Listing</th><th>District</th><th>Category</th><th>Action</th></tr></thead>
+      <tbody>{pending.map(l=><tr key={l.id}><td>{l.icon} {l.name}</td><td>{l.district}</td><td>{l.cat}</td>
+        <td><button className="btn btn-green btn-sm" onClick={()=>showToast("Listing approved and published.")}>Approve</button></td></tr>)}</tbody></table></div>}
+    </div>
+    <div className="panel"><h3>Platform Health</h3>
+      <div className="tbl-wrap"><table><thead><tr><th>Metric</th><th>Value</th><th>Trend</th></tr></thead>
+      <tbody>
+        <tr><td>Bookings this month</td><td><b>{bookings.length + 312}</b></td><td className="pill green">▲ 18%</td></tr>
+        <tr><td>Products compared</td><td><b>{allProducts.length * 84}</b></td><td className="pill green">▲ 9%</td></tr>
+        <tr><td>New seller signups</td><td><b>47</b></td><td className="pill green">▲ 22%</td></tr>
+        <tr><td>Reports / disputes</td><td><b>3</b></td><td className="pill green">▼ 40%</td></tr>
+      </tbody></table></div>
+    </div>
+    <div className="panel"><h3>District Coverage</h3>
+      <div className="meta-row">{DISTRICTS.map(d=><span key={d} className="pill green">📍 {d}</span>)}</div>
+    </div>
+  </>;
+}
+
+/* ================= SELLER REGISTER ================= */
+function SellerRegister({showToast, navigate}){
+  const [form, setForm] = useState({name:"", district:"Colombo", phone:"", email:"", category:"Electronics"});
+  const submit = e => { e.preventDefault(); showToast("Seller application submitted! Verification takes 1–2 business days."); navigate("products"); };
+  return <div className="page" style={{maxWidth:720}}>
+    <div className="section-head"><div><div className="eyebrow">Seller Registration</div><h2>Start selling on LankaFind</h2><p>Reach thousands of buyers across all 25 districts. List products for free, get verified, and let customers contact you directly.</p></div></div>
+    <div className="panel">
+      <form onSubmit={submit} className="form-grid">
+        <Field label="Business name"><input className="inp" required placeholder="e.g. Ceylon Tech Store" value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></Field>
+        <Field label="Business district"><select className="inp" value={form.district} onChange={e=>setForm({...form,district:e.target.value})}>{DISTRICTS.map(d=><option key={d}>{d}</option>)}</select></Field>
+        <Field label="Contact phone"><input className="inp" required placeholder="+94 7X XXX XXXX" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></Field>
+        <Field label="Email"><input className="inp" type="email" required placeholder="you@business.lk" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></Field>
+        <Field label="Main category"><select className="inp" value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{PRODUCT_CATS.slice(1).map(c=><option key={c}>{c}</option>)}</select></Field>
+        <div className="full"><button className="btn btn-green" type="submit" style={{padding:"13px 26px"}}>Submit Application 🚀</button></div>
+      </form>
+    </div>
+  </div>;
+}
+
+/* ================= FOOTER ================= */
+function Footer({navigate}){
+  return <footer className="footer">
+    <div className="footer-inner">
+      <div>
+        <div className="logo" style={{marginBottom:14}}><div className="logo-mark">🇱🇰</div>Lanka<b>Find</b></div>
+        <p>Find Anything. Anywhere. Sri Lanka's smart platform for locations, product price comparison, gaming cafes and indoor cricket grounds.</p>
+      </div>
+      <div><h5>Explore</h5>
+        <a href="#" onClick={e=>{e.preventDefault();navigate("locations");}}>Location Finder</a>
+        <a href="#" onClick={e=>{e.preventDefault();navigate("products");}}>Product Finder</a>
+        <a href="#" onClick={e=>{e.preventDefault();navigate("cafes");}}>Gaming Cafes</a>
+        <a href="#" onClick={e=>{e.preventDefault();navigate("grounds");}}>Cricket Grounds</a>
+      </div>
+      <div><h5>For Business</h5>
+        <a href="#" onClick={e=>{e.preventDefault();navigate("register-seller");}}>Become a Seller</a>
+        <a href="#" onClick={e=>{e.preventDefault();navigate("cafes");}}>Register a Gaming Cafe</a>
+        <a href="#" onClick={e=>{e.preventDefault();navigate("grounds");}}>List a Cricket Ground</a>
+      </div>
+      <div><h5>Company</h5>
+        <a href="#">About Us</a><a href="#">Careers</a><a href="#">Privacy & Terms</a><a href="#">Emergency: Police 119 · Ambulance 1990</a>
+      </div>
+    </div>
+    <div className="footer-bottom">© 2026 LankaFind (Pvt) Ltd · Colombo, Sri Lanka · Built for all 25 districts 🇱🇰</div>
+  </footer>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
